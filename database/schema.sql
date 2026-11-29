@@ -10,7 +10,7 @@ SET FOREIGN_KEY_CHECKS = 0;
 
 -- =========================================================
 -- 1. USERS
--- Akun administrator dan pemilik warung
+-- Akun administrator
 -- =========================================================
 
 CREATE TABLE IF NOT EXISTS users (
@@ -35,9 +35,37 @@ CREATE TABLE IF NOT EXISTS users (
 ) ENGINE=InnoDB
   DEFAULT CHARSET=utf8mb4
   COLLATE=utf8mb4_unicode_ci;
+  
+-- =========================================================
+-- 2. MITRA
+-- Akun khusus pemilik warung
+-- =========================================================
+
+CREATE TABLE IF NOT EXISTS mitra (
+    id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+    username VARCHAR(100) NOT NULL,
+    email VARCHAR(191) DEFAULT NULL,
+    password_hash VARCHAR(255) NOT NULL,
+    is_active TINYINT(1)
+        NOT NULL DEFAULT 1,
+    last_login_at DATETIME DEFAULT NULL,
+    created_at TIMESTAMP
+        NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMP
+        NOT NULL DEFAULT CURRENT_TIMESTAMP
+        ON UPDATE CURRENT_TIMESTAMP,
+
+    PRIMARY KEY (id),
+    UNIQUE KEY uq_mitra_username (username),
+    UNIQUE KEY uq_mitra_email (email),
+    KEY idx_mitra_active (is_active)
+
+) ENGINE=InnoDB
+  DEFAULT CHARSET=utf8mb4
+  COLLATE=utf8mb4_unicode_ci;
 
 -- =========================================================
--- 2. STORES
+-- 3. STORES
 -- Profil dan pengaturan warung
 -- =========================================================
 
@@ -87,7 +115,7 @@ CREATE TABLE IF NOT EXISTS stores (
   COLLATE=utf8mb4_unicode_ci;
 
 -- =========================================================
--- 3. PRODUCTS
+-- 4. PRODUCTS
 -- Produk yang dijual oleh setiap warung
 -- =========================================================
 
@@ -135,7 +163,7 @@ CREATE TABLE IF NOT EXISTS products (
   COLLATE=utf8mb4_unicode_ci;
 
 -- =========================================================
--- 4. BUYERS
+-- 5. BUYERS
 -- Data pembeli yang diambil dari checkout
 -- Pembeli tidak perlu login
 -- =========================================================
@@ -163,7 +191,7 @@ CREATE TABLE IF NOT EXISTS buyers (
   COLLATE=utf8mb4_unicode_ci;
   
 -- =========================================================
--- 4A. BUYER DEVICES
+-- 5A. BUYER DEVICES
 -- Menghubungkan profil pembeli dengan perangkat/browser
 -- =========================================================
 
@@ -192,7 +220,7 @@ CREATE TABLE IF NOT EXISTS buyer_devices (
   COLLATE=utf8mb4_unicode_ci;
 
 -- =========================================================
--- 5. ORDERS
+-- 6. ORDERS
 -- Data utama pesanan pembeli
 -- =========================================================
 
@@ -282,7 +310,7 @@ CREATE TABLE IF NOT EXISTS orders (
   COLLATE=utf8mb4_unicode_ci;
 
 -- =========================================================
--- 6. ORDER ITEMS
+-- 7. ORDER ITEMS
 -- Rincian produk setiap pesanan
 -- Nama dan harga disimpan sebagai snapshot
 -- agar riwayat pesanan tidak berubah saat produk diedit
@@ -320,7 +348,7 @@ CREATE TABLE IF NOT EXISTS order_items (
 SET FOREIGN_KEY_CHECKS = 1;
 
 -- =========================================================
--- 7. DELIVERY ASSIGNMENTS
+-- 8. DELIVERY ASSIGNMENTS
 -- Penugasan dan status pengantaran oleh driver
 -- =========================================================
 
