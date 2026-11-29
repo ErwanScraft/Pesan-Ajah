@@ -8,16 +8,15 @@ declare(strict_types=1);
  *
  * Mengembalikan informasi warung milik pengguna tersebut.
  */
+
 function require_store_owner(): array
 {
     $user = auth_user();
 
-    // Pengguna belum login.
     if ($user === null) {
         redirect('/warung/login.php');
     }
 
-    // Akun admin tidak boleh masuk ke dashboard warung.
     if (($user['role'] ?? '') !== 'warung') {
         http_response_code(403);
 
@@ -26,9 +25,10 @@ function require_store_owner(): array
 
     $stmt = database()->prepare(
         'SELECT
-            u.id AS user_id,
-            u.username,
-            u.is_active AS user_is_active,
+            m.id AS mitra_id,
+            m.username,
+            m.email,
+            m.is_active AS mitra_is_active,
 
             s.id AS store_id,
             s.name,
@@ -42,31 +42,25 @@ function require_store_owner(): array
             s.free_delivery,
             s.is_active AS store_is_active
 
-        FROM users u
+        FROM mitra m
 
         INNER JOIN stores s
-            ON s.user_id = u.id
+            ON s.mitra_id = m.id
 
-        WHERE u.id = :user_id
-          AND u.role = :role
+        WHERE m.id = :mitra_id
 
         LIMIT 1'
     );
 
     $stmt->execute([
-        'user_id' => (int) $user['id'],
-        'role' => 'warung',
+        'mitra_id' => (int) $user['id'],
     ]);
 
     $store = $stmt->fetch();
 
-    /*
-     * Akun harus memiliki profil warung yang terhubung.
-     * Akun pengguna dan warung juga harus sama-sama aktif.
-     */
     if (
         !$store
-        || !(bool) $store['user_is_active']
+        || !(bool) $store['mitra_is_active']
         || !(bool) $store['store_is_active']
     ) {
         logout_user();

@@ -5,9 +5,9 @@ declare(strict_types=1);
 require_once dirname(__DIR__) . '/app/bootstrap.php';
 
 /*
-|--------------------------------------------------------------------------
+|-------------------------------------------------------------------------- 
 | Pemeriksaan sesi
-|--------------------------------------------------------------------------
+|-------------------------------------------------------------------------- 
 */
 
 if (is_logged_in()) {
@@ -20,28 +20,25 @@ if (is_logged_in()) {
     if (($currentUser['role'] ?? '') === 'warung') {
         $stmt = database()->prepare(
             'SELECT
-                u.id,
-                u.username,
-                u.is_active AS user_is_active,
+                m.id,
+                m.is_active AS mitra_is_active,
                 s.id AS store_id,
                 s.is_active AS store_is_active
-             FROM users u
-             INNER JOIN stores s ON s.user_id = u.id
-             WHERE u.id = :user_id
-               AND u.role = :role
+             FROM mitra m
+             INNER JOIN stores s ON s.mitra_id = m.id
+             WHERE m.id = :mitra_id
              LIMIT 1'
         );
 
         $stmt->execute([
-            'user_id' => (int) $currentUser['id'],
-            'role' => 'warung',
+            'mitra_id' => (int) $currentUser['id'],
         ]);
 
         $account = $stmt->fetch();
 
         if (
             $account
-            && (bool) $account['user_is_active']
+            && (bool) $account['mitra_is_active']
             && (bool) $account['store_is_active']
         ) {
             redirect('/warung/dashboard.php');
@@ -51,7 +48,7 @@ if (is_logged_in()) {
 
         flash(
             'error',
-            'Akun warung tidak aktif atau profil warung tidak tersedia.'
+            'Akun mitra tidak aktif atau profil warung tidak tersedia.'
         );
 
         redirect('/warung/login.php');
@@ -61,9 +58,9 @@ if (is_logged_in()) {
 }
 
 /*
-|--------------------------------------------------------------------------
-| Login
-|--------------------------------------------------------------------------
+|-------------------------------------------------------------------------- 
+| Login mitra menggunakan email
+|-------------------------------------------------------------------------- 
 */
 
 $error = flash('error');
@@ -71,79 +68,80 @@ $error = flash('error');
 if (request_is_post()) {
     verify_csrf();
 
-    $username = trim(
-        (string) ($_POST['username'] ?? '')
-    );
+    $email = strtolower(trim(
+        (string) ($_POST['email'] ?? '')
+    ));
 
     $password = (string) ($_POST['password'] ?? '');
 
-    if ($username === '' || $password === '') {
-        $error = 'Username dan kata sandi wajib diisi.';
+    if (
+        $email === ''
+        || $password === ''
+        || !filter_var($email, FILTER_VALIDATE_EMAIL)
+    ) {
+        $error = 'Email atau kata sandi tidak sesuai.';
     } elseif (
-        strlen($username) > 50
+        strlen($email) > 191
         || strlen($password) > 4096
     ) {
-        $error = 'Username atau kata sandi tidak valid.';
+        $error = 'Email atau kata sandi tidak valid.';
     } else {
         $stmt = database()->prepare(
             'SELECT
-                u.id,
-                u.username,
-                u.password_hash,
-                u.role,
-                u.is_active AS user_is_active,
+                m.id,
+                m.username,
+                m.email,
+                m.password_hash,
+                m.is_active AS mitra_is_active,
                 s.id AS store_id,
                 s.is_active AS store_is_active
-             FROM users u
-             LEFT JOIN stores s ON s.user_id = u.id
-             WHERE u.username = :username
+             FROM mitra m
+             LEFT JOIN stores s ON s.mitra_id = m.id
+             WHERE m.email = :email
              LIMIT 1'
         );
 
         $stmt->execute([
-            'username' => $username,
+            'email' => $email,
         ]);
 
-        $user = $stmt->fetch();
+        $mitra = $stmt->fetch();
 
-        /*
-         * Hanya akun warung yang dibuat admin
-         * dan memiliki profil warung yang bisa login.
-         */
         $validAccount = (
-            $user
-            && $user['role'] === 'warung'
-            && (bool) $user['user_is_active']
-            && $user['store_id'] !== null
-            && (bool) $user['store_is_active']
+            $mitra
+            && (bool) $mitra['mitra_is_active']
+            && $mitra['store_id'] !== null
+            && (bool) $mitra['store_is_active']
             && password_verify(
                 $password,
-                (string) $user['password_hash']
+                (string) $mitra['password_hash']
             )
         );
 
         if ($validAccount) {
             login_user([
-                'id' => (int) $user['id'],
-                'name' => (string) $user['username'],
+                'id' => (int) $mitra['id'],
+                'name' => (string) $mitra['username'],
+                'email' => (string) $mitra['email'],
                 'role' => 'warung',
             ]);
-        
+
             if (($_POST['remember_me'] ?? '') === '1') {
                 remember_create(
-                    (int) $user['id'],
-                    (string) $user['password_hash']
+                    (int) $mitra['id'],
+                    (string) $mitra['password_hash']
                 );
             }
-        
+
             redirect('/warung/dashboard.php');
         }
 
-        $error = 'Username atau kata sandi tidak sesuai.';
+        $error = 'Email atau kata sandi tidak sesuai.';
     }
 }
 
 ?>
+
 <!doctype html>
 <html lang="id">
 <head>
@@ -285,13 +283,14 @@ if (request_is_post()) {
                 <?= csrf_field() ?>
 
                 <label class="auth-field">
-                    <span>Username</span>
-
+                    <span>Email</span>
+                
                     <input
-                        type="text"
-                        name="username"
-                        autocomplete="username"
-                        maxlength="50"
+                        type="email"
+                        name="email"
+                        autocomplete="email"
+                        maxlength="191"
+                        autocapitalize="none"
                         required
                     >
                 </label>

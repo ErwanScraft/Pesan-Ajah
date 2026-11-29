@@ -5,9 +5,6 @@ declare(strict_types=1);
 const WARUNG_REMEMBER_COOKIE = 'pa_warung_remember';
 const WARUNG_REMEMBER_DAYS = 30;
 
-/**
- * Konfigurasi cookie remember-me.
- */
 function remember_cookie_options(int $expires): array
 {
     $options = [
@@ -32,9 +29,6 @@ function remember_cookie_options(int $expires): array
     return $options;
 }
 
-/**
- * Menghapus cookie remember-me dari browser.
- */
 function remember_clear_cookie(): void
 {
     setcookie(
@@ -44,18 +38,14 @@ function remember_clear_cookie(): void
     );
 }
 
-/**
- * Membuat token login persisten untuk satu perangkat.
- */
 function remember_create(
-    int $userId,
+    int $mitraId,
     string $passwordHash
 ): void {
-    if ($userId < 1 || $passwordHash === '') {
+    if ($mitraId < 1 || $passwordHash === '') {
         return;
     }
 
-    // Hapus token lama pada browser ini.
     remember_forget();
 
     $selector = bin2hex(random_bytes(16));
@@ -66,13 +56,13 @@ function remember_create(
 
     $stmt = database()->prepare(
         'INSERT INTO warung_remember_tokens (
-            user_id,
+            mitra_id,
             selector,
             token_hash,
             password_hash_snapshot,
             expires_at
         ) VALUES (
-            :user_id,
+            :mitra_id,
             :selector,
             :token_hash,
             :password_hash_snapshot,
@@ -81,7 +71,7 @@ function remember_create(
     );
 
     $stmt->execute([
-        'user_id' => $userId,
+        'mitra_id' => $mitraId,
         'selector' => $selector,
         'token_hash' => $tokenHash,
         'password_hash_snapshot' => $passwordSnapshot,
@@ -111,9 +101,6 @@ function remember_create(
     }
 }
 
-/**
- * Mencabut token pada perangkat saat ini.
- */
 function remember_forget(): void
 {
     $cookie = $_COOKIE[WARUNG_REMEMBER_COOKIE] ?? '';
@@ -144,12 +131,8 @@ function remember_forget(): void
     remember_clear_cookie();
 }
 
-/**
- * Memulihkan session seller dari cookie remember-me.
- */
 function remember_restore_session(): void
 {
-    // Jangan menimpa session yang sudah aktif.
     if (auth_user() !== null) {
         return;
     }
@@ -180,40 +163,38 @@ function remember_restore_session(): void
             rt.token_hash,
             rt.password_hash_snapshot,
 
-            u.id AS user_id,
-            u.username,
-            u.password_hash,
-            u.role,
-            u.is_active AS user_is_active,
+            m.id AS mitra_id,
+            m.username,
+            m.email,
+            m.password_hash,
+            m.is_active AS mitra_is_active,
 
             s.id AS store_id,
             s.is_active AS store_is_active
 
         FROM warung_remember_tokens rt
 
-        INNER JOIN users u
-            ON u.id = rt.user_id
+        INNER JOIN mitra m
+            ON m.id = rt.mitra_id
 
         INNER JOIN stores s
-            ON s.user_id = u.id
+            ON s.mitra_id = m.id
 
         WHERE rt.selector = :selector
           AND rt.expires_at > NOW()
-          AND u.role = :role
 
         LIMIT 1'
     );
 
     $stmt->execute([
         'selector' => $selector,
-        'role' => 'warung',
     ]);
 
     $token = $stmt->fetch();
 
     $valid = (
         $token
-        && (bool) $token['user_is_active']
+        && (bool) $token['mitra_is_active']
         && (bool) $token['store_is_active']
         && hash_equals(
             (string) $token['token_hash'],
@@ -231,8 +212,9 @@ function remember_restore_session(): void
     }
 
     login_user([
-        'id' => (int) $token['user_id'],
+        'id' => (int) $token['mitra_id'],
         'name' => (string) $token['username'],
+        'email' => (string) $token['email'],
         'role' => 'warung',
     ]);
 }
