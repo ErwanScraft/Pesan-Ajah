@@ -69,6 +69,7 @@
 
 /* 18. Style Module */
 @import url("./modules/components/toast.css");
+@import url("./modules/components/search-bar.css");
 @import url("./modules/receipt.css");
 @import url("./modules/bottom-sheet.css");
 @import url("./modules/category.css");

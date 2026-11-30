@@ -7,6 +7,7 @@ import {
   showToast,
   confirmAction,
 } from "./modules/components/toast.js";
+import { initSearchBar } from "./modules/components/search-bar.js";
 
 import { initIndexPage } from "./pages/index/main.js";
 import { initCartPage } from "./pages/cart/main.js";
@@ -352,7 +353,8 @@ productDetail = createProductDetail({
 catalog.render();
 cartPage.render();
 
-// Inisialisasi interaksi khusus beranda.
+initSearchBar({ catalog });
+
 initIndexPage({ catalog });
 
 async function initializeMarketplace() {

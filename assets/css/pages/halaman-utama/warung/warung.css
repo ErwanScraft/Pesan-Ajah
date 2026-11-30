@@ -1559,24 +1559,3 @@
 .app-bottom-sheet__body .store-reviews-sheet-footer button#store-reviews-write:hover {
     background-color: #125638 !important;
 }
-
-/* =========================================================
-   HEADER — SEARCH DAN ACTIONS
-   ========================================================= */
-
-.store-header .header-inner {
-    gap: 16px;
-}
-
-.store-header .header-search {
-    flex: 1 1 auto;
-    width: 100%;
-    max-width: 760px;
-    min-width: 0;
-    margin: 0;
-}
-
-.store-header .header-actions {
-    flex: 0 0 auto;
-    gap: 12px;
-}

@@ -1,0 +1,149 @@
+/* =========================================================
+   PESAN AJAH — SEARCH BAR COMPONENT
+   Digunakan oleh index.php dan warung.php
+   ========================================================= */
+
+.search-bar {
+    display: flex;
+    min-height: 58px;
+    align-items: center;
+    gap: 12px;
+    padding: 7px 14px;
+    border: 1px solid var(--border);
+    border-radius: 15px;
+    background: var(--white);
+    box-shadow: var(--shadow-sm);
+    transition:
+        border-color var(--transition),
+        box-shadow var(--transition);
+}
+
+.search-bar:focus-within {
+    border-color: var(--green);
+    box-shadow: 0 0 0 3px rgb(23 107 69 / 10%);
+}
+
+.search-bar > span {
+    display: flex;
+    flex: 0 0 auto;
+    align-items: center;
+    color: var(--muted);
+}
+
+.search-bar__icon img,
+.search-bar__clear img {
+    display: block;
+    width: 20px;
+    height: 20px;
+    object-fit: contain;
+}
+
+.search-bar input {
+    width: 100%;
+    min-width: 0;
+    min-height: 38px;
+    padding: 0;
+    border: 0;
+    outline: none;
+    background: transparent;
+    color: var(--text);
+    font-family: inherit;
+    font-size: 13px;
+}
+
+.search-bar input::placeholder {
+    color: #969e96;
+}
+
+.search-bar__clear {
+    display: grid;
+    width: 34px;
+    height: 34px;
+    flex: 0 0 34px;
+    place-items: center;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: transparent;
+    color: var(--muted);
+    cursor: pointer;
+}
+
+.search-bar__clear:hover {
+    background: var(--surface);
+    color: var(--text);
+}
+
+.search-bar__clear[hidden] {
+    display: none;
+}
+
+/* =========================================================
+   HEADER SEARCH
+   ========================================================= */
+
+.site-header .header-inner {
+    gap: 16px;
+}
+
+.header-search {
+    flex: 1 1 auto;
+    width: 100%;
+    max-width: 760px;
+    min-width: 0;
+    margin: 0;
+}
+
+.header-actions {
+    flex: 0 0 auto;
+    gap: 12px;
+}
+
+/* =========================================================
+   RESPONSIVE
+   ========================================================= */
+
+@media (max-width: 640px) {
+    .site-header .header-inner {
+        min-height: 64px;
+        gap: 8px;
+    }
+
+    .header-search {
+        flex: 1 1 auto;
+        min-width: 0;
+        min-height: 42px;
+        gap: 7px;
+        padding: 4px 10px;
+        border-radius: 12px;
+    }
+
+    .header-search > span {
+        flex: 0 0 auto;
+    }
+
+    .header-search input {
+        width: 100%;
+        min-width: 0;
+        font-size: 12px;
+    }
+
+    .header-actions {
+        flex: 0 0 auto;
+        gap: 5px;
+        margin-left: 0;
+    }
+
+    .buyer-dashboard-link,
+    .cart-trigger {
+        width: 38px;
+        min-width: 38px;
+        height: 38px;
+        min-height: 38px;
+    }
+
+    .cart-icon {
+        width: 20px;
+        height: 20px;
+    }
+}
