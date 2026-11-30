@@ -81,10 +81,11 @@
   color: var(--muted);
 }
 
-.search-bar__icon svg {
-  display: block;
-  width: 20px;
-  height: 20px;
+.search-bar__icon img {
+    display: block;
+    width: 20px;
+    height: 20px;
+    object-fit: contain;
 }
 
 .search-bar input {
@@ -116,6 +117,13 @@
   background: transparent;
   color: var(--muted);
   cursor: pointer;
+}
+
+.search-bar__clear img {
+    display: block;
+    width: 20px;
+    height: 20px;
+    object-fit: contain;
 }
 
 .search-bar__clear:hover {
