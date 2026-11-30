@@ -1,10 +1,6 @@
 import { initHomepageBanner } from "./banner.js";
 
 export function initIndexPage({ catalog } = {}) {
-  if (document.body.dataset.page !== "index") {
-    return;
-  }
-
   const searchInput = document.querySelector("#search-input");
   const clearSearchButton = document.querySelector("#clear-search");
   const resetSearchButton = document.querySelector("#reset-search");
@@ -39,6 +35,10 @@ export function initIndexPage({ catalog } = {}) {
     updateClearButton();
   });
 
-  /* Inisialisasi banner beranda. */
+  /* Inisialisasi banner hanya untuk halaman utama. */
+  if (document.body.dataset.page !== "index") {
+    return;
+  }
+
   initHomepageBanner();
 }

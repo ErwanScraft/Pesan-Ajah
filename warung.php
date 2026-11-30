@@ -401,17 +401,6 @@ $storePageUrl = $siteUrl . '/warung/' . rawurlencode($slug);
                 <h2 id="store-products-title">Produk</h2>
             </div>
 
-            <!-- Pencarian -->
-            <form class="store-search-form" id="search-form" role="search">
-                <input
-                    id="search-input"
-                    type="search"
-                    placeholder="Cari produk di warung ini..."
-                    aria-label="Cari produk di warung ini"
-                >
-                <button type="submit">Cari</button>
-            </form>
-
             <!-- Kategori dibuat otomatis oleh catalog.js -->
             <nav
                 class="store-category-nav"

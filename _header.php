@@ -24,84 +24,64 @@ $isStorePage = $isStorePage ?? false;
 <header class="site-header<?= $isStorePage ? ' store-header' : '' ?>">
     <div class="container header-inner">
 
-        <?php if ($isStorePage): ?>
-            <!-- Brand khusus halaman warung -->
-            <a
-                class="brand"
-                href="/"
-                aria-label="Pesan Ajah — Beranda"
+        <!-- Search bar bersama untuk index dan warung -->
+        <div
+            class="search-bar header-search"
+            id="search-form"
+            role="search"
+        >
+            <span class="search-bar__icon" aria-hidden="true">
+                <svg
+                    xmlns="http://www.w3.org/2000/svg"
+                    width="20"
+                    height="20"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                >
+                    <circle cx="11" cy="11" r="8"/>
+                    <path d="m21 21-4.35-4.35"/>
+                </svg>
+            </span>
+        
+            <input
+                id="search-input"
+                type="text"
+                placeholder="<?= $isStorePage
+                    ? 'Cari produk di warung ini...'
+                    : 'Cari produk atau warung...' ?>"
+                aria-label="Cari produk"
+                autocomplete="off"
             >
-                <img
-                    class="brand-logo"
-                    src="/assets/images/logo.webp"
-                    alt=""
-                    width="44"
-                    height="44"
-                >
         
-                <span class="brand-text">
-                    <strong>Pesan Ajah</strong>
-                    <small>Belanja dekat, jadi mudah.</small>
-                </span>
-            </a>
-        <?php else: ?>
-            <!-- Search bar halaman utama -->
-            <div
-                class="search-bar header-search"
-                id="search-form"
-                role="search"
+            <button
+                class="search-bar__clear"
+                id="clear-search"
+                type="button"
+                aria-label="Hapus pencarian"
+                hidden
             >
-                <span class="search-bar__icon" aria-hidden="true">
-                    <svg
-                        xmlns="http://www.w3.org/2000/svg"
-                        width="20"
-                        height="20"
-                        viewBox="0 0 24 24"
-                        fill="none"
-                        stroke="currentColor"
-                        stroke-width="2"
-                        stroke-linecap="round"
-                        stroke-linejoin="round"
-                    >
-                        <circle cx="11" cy="11" r="8"/>
-                        <path d="m21 21-4.35-4.35"/>
-                    </svg>
-                </span>
-        
-                <input
-                    id="search-input"
-                    type="text"
-                    placeholder="Cari produk atau warung..."
-                    aria-label="Cari produk atau warung"
-                    autocomplete="off"
+                <svg
+                    xmlns="http://www.w3.org/2000/svg"
+                    width="18"
+                    height="18"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2"
+                    stroke-linecap="round"
                 >
-        
-                <button
-                    class="search-bar__clear"
-                    id="clear-search"
-                    type="button"
-                    aria-label="Hapus pencarian"
-                    hidden
-                >
-                    <svg
-                        xmlns="http://www.w3.org/2000/svg"
-                        width="18"
-                        height="18"
-                        viewBox="0 0 24 24"
-                        fill="none"
-                        stroke="currentColor"
-                        stroke-width="2"
-                        stroke-linecap="round"
-                    >
-                        <path d="M18 6 6 18"/>
-                        <path d="m6 6 12 12"/>
-                    </svg>
-                </button>
-            </div>
-        <?php endif; ?>
+                    <path d="M18 6 6 18"/>
+                    <path d="m6 6 12 12"/>
+                </svg>
+            </button>
+        </div>
 
         <!-- Navigasi dan keranjang -->
-        <div class="<?= $isStorePage ? 'store-header-actions' : 'header-actions' ?>">
+        <div class="header-actions">
 
             <!-- Dashboard User -->
             <a
@@ -126,7 +106,7 @@ $isStorePage = $isStorePage ?? false;
 
             <!-- Keranjang: ID harus dipertahankan -->
             <button
-                class="cart-trigger<?= $isStorePage ? ' store-cart-trigger' : '' ?>"
+                class="cart-trigger"
                 id="cart-trigger"
                 type="button"
                 aria-label="Buka keranjang belanja"
