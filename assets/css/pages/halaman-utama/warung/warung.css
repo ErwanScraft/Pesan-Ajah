@@ -419,13 +419,30 @@
     display: inline-flex;
     align-items: flex-start;
     gap: 6px;
+
+    margin: 0;
+    padding: 0;
+
     color: var(--store-brand-dark) !important;
+    background: transparent;
+    border: 0;
+
+    font: inherit;
     font-weight: 650;
-    text-decoration: none;
+    line-height: inherit;
+    text-align: left;
+
+    cursor: pointer;
 }
 
 .store-address-link:hover {
     text-decoration: underline;
+}
+
+.store-address-link:focus-visible {
+    outline: 2px solid var(--store-brand);
+    outline-offset: 3px;
+    border-radius: 3px;
 }
 
 .store-address-link svg {
@@ -1558,4 +1575,121 @@
 
 .app-bottom-sheet__body .store-reviews-sheet-footer button#store-reviews-write:hover {
     background-color: #125638 !important;
+}
+
+/* =========================================================
+   12. STORE MAP
+========================================================= */
+
+.store-map-content {
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+
+    min-width: 0;
+    padding: 16px 20px 20px;
+}
+
+.store-map-frame {
+    display: block;
+
+    width: 100%;
+    height: min(52dvh, 480px);
+    min-height: 300px;
+
+    border: 0;
+    border-radius: 13px;
+
+    background: var(--store-soft);
+}
+
+.store-map-location {
+    display: flex;
+    align-items: flex-start;
+    gap: 11px;
+
+    min-width: 0;
+}
+
+.store-map-location-icon {
+    display: flex;
+    flex: 0 0 36px;
+
+    align-items: center;
+    justify-content: center;
+
+    width: 36px;
+    height: 36px;
+
+    color: var(--store-brand-dark);
+    background: var(--store-brand-light);
+
+    border-radius: 10px;
+
+    font-size: 1.4rem;
+    font-weight: 700;
+}
+
+.store-map-location-text {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+
+    min-width: 0;
+}
+
+.store-map-location-text strong {
+    color: var(--store-text);
+
+    font-size: 0.88rem;
+    font-weight: 750;
+    line-height: 1.4;
+}
+
+.store-map-location-text p {
+    margin: 0;
+
+    color: var(--store-muted);
+
+    font-size: 0.8rem;
+    line-height: 1.5;
+}
+
+.store-map-navigation {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    width: 100%;
+    min-height: 47px;
+
+    padding: 11px 16px;
+
+    color: #fff !important;
+    background: var(--store-brand);
+
+    border: 0;
+    border-radius: 11px;
+
+    font-size: 0.85rem;
+    font-weight: 750;
+    text-align: center;
+    text-decoration: none;
+
+    transition:
+        background 160ms ease,
+        transform 160ms ease;
+}
+
+.store-map-navigation:hover {
+    background: var(--store-brand-dark);
+}
+
+.store-map-navigation:active {
+    transform: scale(0.98);
+}
+
+.store-map-navigation:focus-visible {
+    outline: 3px solid rgb(23 107 69 / 24%);
+    outline-offset: 3px;
 }

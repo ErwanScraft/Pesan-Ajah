@@ -3,6 +3,7 @@ import { createCart } from "./modules/cart.js";
 import { createCatalog } from "./modules/catalog.js";
 import { formatRupiah } from "./modules/format.js";
 import { initBuyerMenu } from "./modules/buyer-menu.js";
+import { initStoreMap } from "./modules/store-map/main.js";
 import {
   showToast,
   confirmAction,
@@ -317,6 +318,7 @@ if (currentYear) {
 initBuyerMenu();
 initStoreProfileScroll();
 initStoreReview({ showToast });
+initStoreMap();
 
 catalog = createCatalog({
   products,

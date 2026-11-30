@@ -29,6 +29,8 @@ $storeStmt = database()->prepare(
         s.owner_name,
         s.phone,
         s.address,
+        s.latitude,
+        s.longitude,
         s.description,
         s.icon_image,
         s.is_open,
@@ -129,10 +131,23 @@ $storeName = trim((string) ($store['name'] ?? 'Warung'));
 $storeOwner = trim((string) ($store['owner_name'] ?? ''));
 $storeDescription = trim((string) ($store['description'] ?? ''));
 $storeAddress = trim((string) ($store['address'] ?? ''));
-$storeMapsUrl = $storeAddress !== ''
-    ? 'https://www.google.com/maps/search/?api=1&query='
-        . rawurlencode($storeName . ' ' . $storeAddress)
+
+$storeLatitude = is_numeric($store['latitude'] ?? null)
+    ? (float) $store['latitude']
     : null;
+
+$storeLongitude = is_numeric($store['longitude'] ?? null)
+    ? (float) $store['longitude']
+    : null;
+
+$hasStoreCoordinates =
+    $storeLatitude !== null
+    && $storeLongitude !== null
+    && $storeLatitude >= -90
+    && $storeLatitude <= 90
+    && $storeLongitude >= -180
+    && $storeLongitude <= 180;
+    
 $isStoreOpen = (bool) ($store['is_open'] ?? false);
 $hasFreeDelivery = (bool) ($store['free_delivery'] ?? false);
 
@@ -359,22 +374,39 @@ $storePageUrl = $siteUrl . '/warung/' . rawurlencode($slug);
                 <!-- Alamat -->
                 <div class="store-detail-item">
                     <span class="store-detail-label">Alamat</span>
+                
                     <p>
-                        <?php if ($storeMapsUrl !== null): ?>
-                            <a
-                                class="store-address-link"
-                                href="<?= e($storeMapsUrl) ?>"
-                                target="_blank"
-                                rel="noopener noreferrer"
-                                aria-label="Lihat alamat <?= e($storeName) ?> di Google Maps"
-                            >
+                        <?php if ($storeAddress !== ''): ?>
+                
+                            <?php if ($hasStoreCoordinates): ?>
+                
+                                <button
+                                    type="button"
+                                    class="store-address-link"
+                                    id="store-map-open"
+                                    data-store-name="<?= e($storeName) ?>"
+                                    data-store-address="<?= e($storeAddress) ?>"
+                                    data-latitude="<?= e((string) $storeLatitude) ?>"
+                                    data-longitude="<?= e((string) $storeLongitude) ?>"
+                                    aria-label="Lihat lokasi <?= e($storeName) ?> di Google Maps"
+                                >
+                                    <?= e($storeAddress) ?>
+                
+                                    <svg viewBox="0 0 24 24" aria-hidden="true">
+                                        <path d="M7 17 17 7M7 7h10v10"></path>
+                                    </svg>
+                                </button>
+                
+                            <?php else: ?>
+                
                                 <?= e($storeAddress) ?>
-                                <svg viewBox="0 0 24 24" aria-hidden="true">
-                                    <path d="M7 17 17 7M7 7h10v10"></path>
-                                </svg>
-                            </a>
+                
+                            <?php endif; ?>
+                
                         <?php else: ?>
+                
                             Alamat belum diisi
+                
                         <?php endif; ?>
                     </p>
                 </div>
