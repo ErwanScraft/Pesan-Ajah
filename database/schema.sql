@@ -9,35 +9,7 @@ SET FOREIGN_KEY_CHECKS = 0;
 
 
 -- =========================================================
--- 1. USERS
--- Akun administrator
--- =========================================================
-
-CREATE TABLE IF NOT EXISTS users (
-    id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
-    username VARCHAR(100) NOT NULL,
-    password_hash VARCHAR(255) NOT NULL,
-    role ENUM('admin', 'warung')
-        NOT NULL DEFAULT 'warung',
-    is_active TINYINT(1)
-        NOT NULL DEFAULT 1,
-    last_login_at DATETIME DEFAULT NULL,
-    created_at TIMESTAMP
-        NOT NULL DEFAULT CURRENT_TIMESTAMP,
-    updated_at TIMESTAMP
-        NOT NULL DEFAULT CURRENT_TIMESTAMP
-        ON UPDATE CURRENT_TIMESTAMP,
-        
-    PRIMARY KEY (id),
-    UNIQUE KEY uq_users_username (username),
-    KEY idx_users_role (role),
-    KEY idx_users_active (is_active)
-) ENGINE=InnoDB
-  DEFAULT CHARSET=utf8mb4
-  COLLATE=utf8mb4_unicode_ci;
-  
--- =========================================================
--- 2. MITRA
+-- 1. MITRA
 -- Akun khusus pemilik warung
 -- =========================================================
 
@@ -64,17 +36,19 @@ CREATE TABLE IF NOT EXISTS mitra (
   DEFAULT CHARSET=utf8mb4
   COLLATE=utf8mb4_unicode_ci;
 
+
 -- =========================================================
--- 3. STORES
+-- 2. STORES
 -- Profil dan pengaturan warung
 -- =========================================================
 
 CREATE TABLE IF NOT EXISTS stores (
     id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
-    user_id BIGINT UNSIGNED NOT NULL,
+    mitra_id BIGINT UNSIGNED NOT NULL,
     name VARCHAR(150) NOT NULL,
     slug VARCHAR(150) NOT NULL,
     description TEXT DEFAULT NULL,
+    icon_image VARCHAR(255) DEFAULT NULL,
     owner_name VARCHAR(150) DEFAULT NULL,
     phone VARCHAR(25) DEFAULT NULL,
     address VARCHAR(255) DEFAULT NULL,
@@ -98,15 +72,16 @@ CREATE TABLE IF NOT EXISTS stores (
         ON UPDATE CURRENT_TIMESTAMP,
 
     PRIMARY KEY (id),
-    UNIQUE KEY uq_stores_user_id (user_id),
+    UNIQUE KEY uq_stores_mitra_id (mitra_id),
     UNIQUE KEY uq_stores_slug (slug),
     KEY idx_stores_active_open (
         is_active,
         is_open
     ),
-    CONSTRAINT fk_stores_user
-        FOREIGN KEY (user_id)
-        REFERENCES users (id)
+
+    CONSTRAINT fk_stores_mitra
+        FOREIGN KEY (mitra_id)
+        REFERENCES mitra (id)
         ON DELETE CASCADE
         ON UPDATE CASCADE
 
@@ -114,8 +89,9 @@ CREATE TABLE IF NOT EXISTS stores (
   DEFAULT CHARSET=utf8mb4
   COLLATE=utf8mb4_unicode_ci;
 
+
 -- =========================================================
--- 4. PRODUCTS
+-- 3. PRODUCTS
 -- Produk yang dijual oleh setiap warung
 -- =========================================================
 
@@ -162,8 +138,9 @@ CREATE TABLE IF NOT EXISTS products (
   DEFAULT CHARSET=utf8mb4
   COLLATE=utf8mb4_unicode_ci;
 
+
 -- =========================================================
--- 5. BUYERS
+-- 4. BUYERS
 -- Data pembeli yang diambil dari checkout
 -- Pembeli tidak perlu login
 -- =========================================================
@@ -189,9 +166,10 @@ CREATE TABLE IF NOT EXISTS buyers (
 ) ENGINE=InnoDB
   DEFAULT CHARSET=utf8mb4
   COLLATE=utf8mb4_unicode_ci;
-  
+
+
 -- =========================================================
--- 5A. BUYER DEVICES
+-- 4A. BUYER DEVICES
 -- Menghubungkan profil pembeli dengan perangkat/browser
 -- =========================================================
 
@@ -219,8 +197,9 @@ CREATE TABLE IF NOT EXISTS buyer_devices (
   DEFAULT CHARSET=utf8mb4
   COLLATE=utf8mb4_unicode_ci;
 
+
 -- =========================================================
--- 6. ORDERS
+-- 5. ORDERS
 -- Data utama pesanan pembeli
 -- =========================================================
 
@@ -309,8 +288,9 @@ CREATE TABLE IF NOT EXISTS orders (
   DEFAULT CHARSET=utf8mb4
   COLLATE=utf8mb4_unicode_ci;
 
+
 -- =========================================================
--- 7. ORDER ITEMS
+-- 6. ORDER ITEMS
 -- Rincian produk setiap pesanan
 -- Nama dan harga disimpan sebagai snapshot
 -- agar riwayat pesanan tidak berubah saat produk diedit
@@ -347,8 +327,9 @@ CREATE TABLE IF NOT EXISTS order_items (
   COLLATE=utf8mb4_unicode_ci;
 SET FOREIGN_KEY_CHECKS = 1;
 
+
 -- =========================================================
--- 8. DELIVERY ASSIGNMENTS
+-- 7. DELIVERY ASSIGNMENTS
 -- Penugasan dan status pengantaran oleh driver
 -- =========================================================
 
