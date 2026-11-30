@@ -66,7 +66,6 @@ RewriteRule ^(?:app|config|database|scripts|routes)/ - [F,L,NC]
     RewriteCond %{REQUEST_URI} !^/warung/ [NC]
     RewriteCond %{REQUEST_URI} !^/assets/ [NC]
     RewriteCond %{REQUEST_URI} !^/api/ [NC]
-    RewriteCond %{REQUEST_URI} !^/admin/ [NC]
     RewriteCond %{REQUEST_FILENAME} !-f
     RewriteCond %{REQUEST_FILENAME} !-d
     RewriteRule ^([a-zA-Z0-9_-]+)/?$ warung/$1 [L,QSA]

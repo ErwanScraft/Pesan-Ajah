@@ -318,26 +318,6 @@ function request_is_post(): bool
 }
 
 /**
- * Memastikan pengguna sudah login dan memiliki role yang sesuai.
- */
-function require_admin(): array
-{
-    $user = auth_user();
-
-    if ($user === null) {
-        redirect('admin/login.php');
-    }
-
-    if (($user['role'] ?? null) !== 'admin') {
-        http_response_code(403);
-
-        exit('Anda tidak memiliki izin mengakses halaman ini.');
-    }
-
-    return $user;
-}
-
-/**
  * Memastikan pengguna memiliki akses sebagai pemilik warung.
  */
 function require_warung(): array
@@ -448,7 +428,7 @@ function auth_user(): ?array
     if (
         !isset($user['id'], $user['role'])
         || !is_numeric($user['id'])
-        || !in_array($user['role'], ['admin', 'warung'], true)
+        || !in_array($user['role'], ['warung'], true)
     ) {
         return null;
     }

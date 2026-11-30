@@ -13,10 +13,6 @@ require_once dirname(__DIR__) . '/app/bootstrap.php';
 if (is_logged_in()) {
     $currentUser = current_user();
 
-    if (($currentUser['role'] ?? '') === 'admin') {
-        redirect('/admin/');
-    }
-
     if (($currentUser['role'] ?? '') === 'warung') {
         $stmt = database()->prepare(
             'SELECT

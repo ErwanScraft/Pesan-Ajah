@@ -58,11 +58,7 @@ function require_role(string $role): void
     $user = current_user();
 
     if ($user === null) {
-        redirect(
-            $role === 'admin'
-                ? '/admin/login.php'
-                : '/warung/login.php'
-        );
+        redirect('/warung/login.php');
     }
 
     if (($user['role'] ?? '') !== $role) {
@@ -73,7 +69,7 @@ function require_role(string $role): void
 
     $stmt = database()->prepare(
         'SELECT id, username, role, is_active
-         FROM users
+         FROM mitra
          WHERE id = :id
          LIMIT 1'
     );
@@ -87,17 +83,8 @@ function require_role(string $role): void
     if (!$record || !(bool) $record['is_active']) {
         logout_user();
 
-        redirect(
-            $role === 'admin'
-                ? '/admin/login.php'
-                : '/warung/login.php'
-        );
+        redirect('/warung/login.php');
     }
-}
-
-function require_admin(): void
-{
-    require_role('admin');
 }
 
 function require_store_owner(): void
