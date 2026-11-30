@@ -103,12 +103,12 @@ function current_store(): ?array
     $stmt = database()->prepare(
         'SELECT *
          FROM stores
-         WHERE user_id = :user_id
+         WHERE mitra_id = :mitra_id
          LIMIT 1'
     );
 
     $stmt->execute([
-        'user_id' => (int) $user['id'],
+        'mitra_id' => (int) $user['id'],
     ]);
 
     $store = $stmt->fetch();

@@ -361,20 +361,19 @@ try {
             s.free_delivery,
             s.delivery_discount,
             s.is_active,
-            u.is_active AS user_is_active,
+            m.is_active AS mitra_is_active,
             s.latitude,
             s.longitude
-
+    
         FROM stores s
-
-        INNER JOIN users u
-            ON u.id = s.user_id
-
+    
+        INNER JOIN mitra m
+            ON m.id = s.mitra_id
+    
         WHERE s.id = :store_id
-          AND u.role = 'warung'
-
+    
         LIMIT 1
-
+    
         FOR UPDATE"
     );
 
@@ -387,7 +386,7 @@ try {
     if (
         !$store
         || !(bool) $store['is_active']
-        || !(bool) $store['user_is_active']
+        || !(bool) $store['mitra_is_active']
     ) {
         throw new RuntimeException(
             'Warung tidak tersedia.'

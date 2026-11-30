@@ -40,15 +40,14 @@ $stmt = database()->prepare(
 
     INNER JOIN stores s
         ON s.id = p.store_id
-
-    INNER JOIN users u
-        ON u.id = s.user_id
-
+    
+    INNER JOIN mitra m
+        ON m.id = s.mitra_id
+    
     WHERE p.id = :product_id
       AND s.is_active = 1
-      AND u.is_active = 1
-      AND u.role = 'warung'
-
+      AND m.is_active = 1
+    
     LIMIT 1"
 );
 

@@ -415,7 +415,7 @@ Tabel utama meliputi:
 
 | Tabel | Fungsi |
 |---|---|
-| `users` | Akun admin dan pemilik warung |
+| `mitra` | Akun pemilik warung |
 | `stores` | Profil dan pengaturan warung |
 | `products` | Produk milik warung |
 | `orders` | Data pesanan pembeli |

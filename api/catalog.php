@@ -30,14 +30,13 @@ try {
             s.delivery_discount
 
         FROM stores s
-
-        INNER JOIN users u
-            ON u.id = s.user_id
-
+        
+        INNER JOIN mitra m
+            ON m.id = s.mitra_id
+        
         WHERE s.is_active = 1
-          AND u.is_active = 1
-          AND u.role = 'warung'
-
+          AND m.is_active = 1
+        
         ORDER BY s.name ASC"
     );
 
@@ -101,13 +100,13 @@ try {
             s.longitude AS store_longitude
 
         FROM products p
-
+        
         INNER JOIN stores s
             ON s.id = p.store_id
-
-        INNER JOIN users u
-            ON u.id = s.user_id
-
+        
+        INNER JOIN mitra m
+            ON m.id = s.mitra_id
+        
         LEFT JOIN (
             SELECT
                 store_id,
@@ -116,11 +115,9 @@ try {
             FROM store_reviews
             GROUP BY store_id
         ) sr ON sr.store_id = s.id
-
+        
         WHERE s.is_active = 1
-          AND u.is_active = 1
-          AND u.role = 'warung'
-
+          AND m.is_active = 1
     ";
 
     $params = [];

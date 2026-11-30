@@ -34,17 +34,15 @@ $storeStmt = database()->prepare(
         s.is_open,
         s.free_delivery
     FROM stores s
-    INNER JOIN users u ON u.id = s.user_id
+    INNER JOIN mitra m ON m.id = s.mitra_id
     WHERE s.slug = :slug
       AND s.is_active = 1
-      AND u.is_active = 1
-      AND u.role = :role
+      AND m.is_active = 1
     LIMIT 1'
 );
 
 $storeStmt->execute([
     'slug' => $slug,
-    'role' => 'warung',
 ]);
 
 $store = $storeStmt->fetch();
