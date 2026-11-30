@@ -24,38 +24,80 @@ $isStorePage = $isStorePage ?? false;
 <header class="site-header<?= $isStorePage ? ' store-header' : '' ?>">
     <div class="container header-inner">
 
-        <!-- Brand -->
-        <a
-            class="brand"
-            href="/"
-            aria-label="Pesan Ajah — Beranda"
-        >
-            <img
-                class="brand-logo"
-                src="/assets/images/logo.webp"
-                alt=""
-                width="44"
-                height="44"
+        <?php if ($isStorePage): ?>
+            <!-- Brand khusus halaman warung -->
+            <a
+                class="brand"
+                href="/"
+                aria-label="Pesan Ajah — Beranda"
             >
-
-            <span class="brand-text">
-                <strong>Pesan Ajah</strong>
-                <small>Belanja dekat, jadi mudah.</small>
-            </span>
-        </a>
-
-        <?php if (!$isStorePage): ?>
-
-            <!-- Wilayah layanan hanya pada halaman utama -->
-            <div class="location">
-                <span class="pin" aria-hidden="true">⌖</span>
-
-                <span>
-                    <small>Wilayah layanan</small>
-                    <strong>Banyukuning</strong>
+                <img
+                    class="brand-logo"
+                    src="/assets/images/logo.webp"
+                    alt=""
+                    width="44"
+                    height="44"
+                >
+        
+                <span class="brand-text">
+                    <strong>Pesan Ajah</strong>
+                    <small>Belanja dekat, jadi mudah.</small>
                 </span>
+            </a>
+        <?php else: ?>
+            <!-- Search bar halaman utama -->
+            <div
+                class="search-bar header-search"
+                id="search-form"
+                role="search"
+            >
+                <span class="search-bar__icon" aria-hidden="true">
+                    <svg
+                        xmlns="http://www.w3.org/2000/svg"
+                        width="20"
+                        height="20"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-width="2"
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                    >
+                        <circle cx="11" cy="11" r="8"/>
+                        <path d="m21 21-4.35-4.35"/>
+                    </svg>
+                </span>
+        
+                <input
+                    id="search-input"
+                    type="text"
+                    placeholder="Cari produk atau warung..."
+                    aria-label="Cari produk atau warung"
+                    autocomplete="off"
+                >
+        
+                <button
+                    class="search-bar__clear"
+                    id="clear-search"
+                    type="button"
+                    aria-label="Hapus pencarian"
+                    hidden
+                >
+                    <svg
+                        xmlns="http://www.w3.org/2000/svg"
+                        width="18"
+                        height="18"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-width="2"
+                        stroke-linecap="round"
+                    >
+                        <path d="M18 6 6 18"/>
+                        <path d="m6 6 12 12"/>
+                    </svg>
+                </button>
             </div>
-
         <?php endif; ?>
 
         <!-- Navigasi dan keranjang -->
