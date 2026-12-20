@@ -105,7 +105,11 @@ export function createCatalog({
     const categories = [
       ...new Set(
         products
-          .filter((product) => !product.archived)
+          .filter(
+            (product) =>
+              !product.archived &&
+              product.is_available,
+          )
           .map((product) => normalizeCategory(product.category)),
       ),
     ].sort(compareCategories);
@@ -141,8 +145,8 @@ export function createCatalog({
       .trim()
       .toLocaleLowerCase("id-ID");
 
-    return products.filter((product) => {
-      if (product.archived) {
+    return products.filter((product) => {      
+      if (product.archived || !product.is_available) {
         return false;
       }
 
@@ -558,8 +562,15 @@ export function createCatalog({
 
   function renderGroupedProducts(result) {
     const groups = new Map();
+    const soldOutProducts = [];
   
+    // Pisahkan produk tersedia dan produk habis.
     for (const product of result) {
+      if (product.stock_quantity === 0) {
+        soldOutProducts.push(product);
+        continue;
+      }
+  
       const category = normalizeCategory(product.category);
   
       if (!groups.has(category)) {
@@ -576,6 +587,7 @@ export function createCatalog({
         compareCategories(categoryA, categoryB),
     );
   
+    // Tampilkan semua kategori dengan produk tersedia.
     for (const [category, categoryProducts] of sortedGroups) {
       const section = document.createElement("section");
   
@@ -599,52 +611,56 @@ export function createCatalog({
       headingContent.append(title);
   
       const count = document.createElement("span");
-  
       count.className = "store-category-count";
       count.textContent = `${categoryProducts.length} produk`;
   
       heading.append(headingContent, count);
   
-      // Pisahkan produk tersedia dan habis.
-      const availableProducts = categoryProducts.filter(
-        (product) => product.stock_quantity !== 0,
-      );
+      const productList = document.createElement("div");
+      productList.className = "store-category-products";
   
-      const soldOutProducts = categoryProducts.filter(
-        (product) => product.stock_quantity === 0,
+      for (const product of categoryProducts) {
+        productList.append(createStoreProductCard(product));
+      }
+  
+      section.append(heading, productList);
+      fragment.append(section);
+    }
+  
+    // Satu bagian Habis untuk seluruh kategori.
+    if (soldOutProducts.length > 0) {
+      const soldOutSection = document.createElement("section");
+      soldOutSection.className = "store-sold-out-section";
+  
+      const soldOutHeading = document.createElement("div");
+      soldOutHeading.className = "store-sold-out-heading";
+  
+      const leftLine = document.createElement("span");
+      leftLine.className = "store-sold-out-line";
+      leftLine.setAttribute("aria-hidden", "true");
+  
+      const soldOutTitle = document.createElement("span");
+      soldOutTitle.textContent = "Habis";
+  
+      const rightLine = document.createElement("span");
+      rightLine.className = "store-sold-out-line";
+      rightLine.setAttribute("aria-hidden", "true");
+  
+      soldOutHeading.append(
+        leftLine,
+        soldOutTitle,
+        rightLine,
       );
   
       const productList = document.createElement("div");
       productList.className = "store-category-products";
   
-      // Produk dengan stok tersedia ditampilkan terlebih dahulu.
-      for (const product of availableProducts) {
+      for (const product of soldOutProducts) {
         productList.append(createStoreProductCard(product));
       }
   
-      // Bagian produk habis.
-      if (soldOutProducts.length > 0) {
-        const soldOutHeading = document.createElement("div");
-        soldOutHeading.className = "store-sold-out-heading";
-  
-        const soldOutTitle = document.createElement("span");
-        soldOutTitle.textContent = "Habis";
-  
-        const separator = document.createElement("span");
-        separator.className = "store-sold-out-line";
-        separator.setAttribute("aria-hidden", "true");
-  
-        soldOutHeading.append(soldOutTitle, separator);
-  
-        productList.append(soldOutHeading);
-  
-        for (const product of soldOutProducts) {
-          productList.append(createStoreProductCard(product));
-        }
-      }
-  
-      section.append(heading, productList);
-      fragment.append(section);
+      soldOutSection.append(soldOutHeading, productList);
+      fragment.append(soldOutSection);
     }
   
     grid.replaceChildren(fragment);
