@@ -558,27 +558,27 @@ export function createCatalog({
 
   function renderGroupedProducts(result) {
     const groups = new Map();
-
+  
     for (const product of result) {
       const category = normalizeCategory(product.category);
-
+  
       if (!groups.has(category)) {
         groups.set(category, []);
       }
-
+  
       groups.get(category).push(product);
     }
-
+  
     const fragment = document.createDocumentFragment();
-
+  
     const sortedGroups = [...groups.entries()].sort(
       ([categoryA], [categoryB]) =>
         compareCategories(categoryA, categoryB),
     );
-    
+  
     for (const [category, categoryProducts] of sortedGroups) {
       const section = document.createElement("section");
-
+  
       section.className = "store-category-section";
       section.dataset.categoryName = category;
       section.id = `kategori-${category
@@ -587,43 +587,74 @@ export function createCatalog({
         .replace(/[\u0300-\u036f]/g, "")
         .replace(/[^a-z0-9]+/g, "-")
         .replace(/^-|-$/g, "")}`;
-
+  
       const heading = document.createElement("div");
       heading.className = "store-category-heading";
-
+  
       const headingContent = document.createElement("div");
-
+  
       const title = document.createElement("h2");
       title.textContent = category;
-
+  
       headingContent.append(title);
-
+  
       const count = document.createElement("span");
-
+  
       count.className = "store-category-count";
       count.textContent = `${categoryProducts.length} produk`;
-
+  
       heading.append(headingContent, count);
-
+  
+      // Pisahkan produk tersedia dan habis.
+      const availableProducts = categoryProducts.filter(
+        (product) => product.stock_quantity !== 0,
+      );
+  
+      const soldOutProducts = categoryProducts.filter(
+        (product) => product.stock_quantity === 0,
+      );
+  
       const productList = document.createElement("div");
       productList.className = "store-category-products";
-
-      for (const product of categoryProducts) {
+  
+      // Produk dengan stok tersedia ditampilkan terlebih dahulu.
+      for (const product of availableProducts) {
         productList.append(createStoreProductCard(product));
       }
-
+  
+      // Bagian produk habis.
+      if (soldOutProducts.length > 0) {
+        const soldOutHeading = document.createElement("div");
+        soldOutHeading.className = "store-sold-out-heading";
+  
+        const soldOutTitle = document.createElement("span");
+        soldOutTitle.textContent = "Habis";
+  
+        const separator = document.createElement("span");
+        separator.className = "store-sold-out-line";
+        separator.setAttribute("aria-hidden", "true");
+  
+        soldOutHeading.append(soldOutTitle, separator);
+  
+        productList.append(soldOutHeading);
+  
+        for (const product of soldOutProducts) {
+          productList.append(createStoreProductCard(product));
+        }
+      }
+  
       section.append(heading, productList);
       fragment.append(section);
     }
-
+  
     grid.replaceChildren(fragment);
-
+  
     grid.hidden = result.length === 0;
-
+  
     if (empty) {
       empty.hidden = result.length !== 0;
     }
-
+  
     if (total) {
       total.textContent = `${result.length} produk`;
     }

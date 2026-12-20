@@ -584,6 +584,25 @@
     min-width: 0;
 }
 
+.store-sold-out-heading {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+
+    grid-column: 1 / -1;
+
+    margin: 8px 0 2px;
+
+    color: var(--store-muted);
+    font-size: 0.78rem;
+    font-weight: 750;
+}
+
+.store-sold-out-line {
+    flex: 1;
+    height: 1px;
+    background: var(--store-border);
+}
 
 /* =========================================================
    7. PRODUCT CARD
