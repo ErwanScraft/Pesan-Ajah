@@ -820,7 +820,9 @@ export function createCatalog({
     renderCategories();
   
     const result = groupedMode
-      ? filteredProducts({ includeAllCategories: true })
+      ? filteredProducts({
+          includeAllCategories: selectedCategory === "Semua",
+        })
       : filteredProducts();
   
     if (groupedMode) {
