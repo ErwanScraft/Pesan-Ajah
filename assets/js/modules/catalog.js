@@ -83,6 +83,15 @@ export function createCatalog({
 
     return category || "Lainnya";
   }
+  
+  function isSoldOut(product) {
+    return (
+      product.stock_quantity !== null &&
+      product.stock_quantity !== undefined &&
+      product.stock_quantity !== "" &&
+      Number(product.stock_quantity) <= 0
+    );
+  }
 
   /*
   |--------------------------------------------------------------------------
@@ -140,22 +149,23 @@ export function createCatalog({
   |--------------------------------------------------------------------------
   */
 
-  function filteredProducts() {
+  function filteredProducts({ includeAllCategories = false } = {}) {
     const normalizedQuery = query
       .trim()
       .toLocaleLowerCase("id-ID");
-
-    return products.filter((product) => {      
+  
+    return products.filter((product) => {
       if (product.archived || !product.is_available) {
         return false;
       }
-
+  
       const category = normalizeCategory(product.category);
-
+  
       const matchesCategory =
+        includeAllCategories ||
         selectedCategory === "Semua" ||
         category === selectedCategory;
-
+  
       const searchableText = [
         product.name,
         product.variant,
@@ -164,7 +174,7 @@ export function createCatalog({
       ]
         .join(" ")
         .toLocaleLowerCase("id-ID");
-
+  
       return (
         matchesCategory &&
         searchableText.includes(normalizedQuery)
@@ -182,7 +192,7 @@ export function createCatalog({
     const container = document.createElement("div");
     container.className = "product-image";
   
-    const isOutOfStock = product.stock_quantity === 0;
+    const isOutOfStock = isSoldOut(product);
     const isUnavailable = !product.is_available;
   
     if (isOutOfStock) {
@@ -301,7 +311,7 @@ export function createCatalog({
   
     addButton.title = product.available
       ? "Tambah ke keranjang"
-      : product.stock_quantity === 0
+      : isSoldOut(product)
         ? "Stok produk habis"
         : !product.is_available
           ? "Produk tidak tersedia"
@@ -371,7 +381,7 @@ export function createCatalog({
     const stock = document.createElement("span");
     stock.className = "product-stock";
   
-    if (product.stock_quantity === 0) {
+    if (isSoldOut(product)) {
       stock.textContent = "Stok habis";
     } else if (product.stock_quantity == null) {
       stock.textContent = "Stok tersedia";
@@ -393,7 +403,7 @@ export function createCatalog({
   
     addButton.title = product.available
       ? "Tambah ke keranjang"
-      : product.stock_quantity === 0
+      : isSoldOut(product)
         ? "Stok produk habis"
         : !product.is_available
           ? "Produk tidak tersedia"
@@ -564,14 +574,22 @@ export function createCatalog({
     const groups = new Map();
     const soldOutProducts = [];
   
-    // Pisahkan produk tersedia dan produk habis.
     for (const product of result) {
-      if (product.stock_quantity === 0) {
+      // Semua produk habis dikumpulkan tanpa melihat kategori.
+      if (isSoldOut(product)) {
         soldOutProducts.push(product);
         continue;
       }
   
+      // Produk tersedia tetap mengikuti kategori yang dipilih.
       const category = normalizeCategory(product.category);
+  
+      if (
+        selectedCategory !== "Semua" &&
+        category !== selectedCategory
+      ) {
+        continue;
+      }
   
       if (!groups.has(category)) {
         groups.set(category, []);
@@ -587,7 +605,7 @@ export function createCatalog({
         compareCategories(categoryA, categoryB),
     );
   
-    // Tampilkan semua kategori dengan produk tersedia.
+    // Bagian produk tersedia.
     for (const [category, categoryProducts] of sortedGroups) {
       const section = document.createElement("section");
   
@@ -627,7 +645,7 @@ export function createCatalog({
       fragment.append(section);
     }
   
-    // Satu bagian Habis untuk seluruh kategori.
+    // Satu pemisah Habis untuk semua kategori.
     if (soldOutProducts.length > 0) {
       const soldOutSection = document.createElement("section");
       soldOutSection.className = "store-sold-out-section";
@@ -665,10 +683,13 @@ export function createCatalog({
   
     grid.replaceChildren(fragment);
   
-    grid.hidden = result.length === 0;
+    const hasProducts =
+      groups.size > 0 || soldOutProducts.length > 0;
+  
+    grid.hidden = !hasProducts;
   
     if (empty) {
-      empty.hidden = result.length !== 0;
+      empty.hidden = hasProducts;
     }
   
     if (total) {
@@ -797,17 +818,18 @@ export function createCatalog({
 
   function render() {
     renderCategories();
-
-    const result = filteredProducts();
-
+  
+    const result = groupedMode
+      ? filteredProducts({ includeAllCategories: true })
+      : filteredProducts();
+  
     if (groupedMode) {
       renderGroupedProducts(result);
       return;
     }
-
+  
     renderMarketplaceProducts(result);
   }
-
 
   /*
   |--------------------------------------------------------------------------
